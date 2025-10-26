@@ -24,21 +24,33 @@
 
 <body class="bg-[--dominant] text-[--text-dark]">
 
+<!-- Mobile Sidebar Controls -->
+<button data-sidebar-toggle class="lg:hidden fixed top-4 left-4 z-50 inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/90 shadow-lg border border-[--gold]/60 text-[--red] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[--red]" aria-controls="sidebar" aria-expanded="false">
+  <span class="material-symbols-rounded text-3xl">menu</span>
+  <span class="sr-only">Open navigation</span>
+</button>
+<div id="sidebarOverlay" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+
 <!-- Sidebar Navigation -->
-<aside class="fixed left-0 top-0 h-screen w-72 bg-[--dominant] shadow-lg z-40 overflow-y-auto">
-    <div class="p-6">
+<aside id="sidebar" class="fixed left-0 top-0 h-screen w-72 bg-[--dominant] shadow-lg z-40 overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+    <div class="p-6 pt-10">
         <!-- Brand -->
-        <a href="{{ route('landing') }}" class="flex items-center gap-3 mb-8 group">
-            <div class="w-12 h-12 rounded-full bg-[#AC342C] flex items-center justify-center text-white font-bold text-xl">
-                <i class="fa-solid fa-book"></i>
-            </div>
-            <div>
-                <p class="text-xs font-semibold text-[#AC342C] tracking-widest">LIBRARY</p>
-                <p class="text-sm font-bold bg-gradient-to-r from-[#AC342C] to-[#7C5F45] bg-clip-text text-transparent">
-                    {{ config('app.name') }}
-                </p>
-            </div>
-        </a>
+        <div class="flex items-center justify-between mb-8">
+            <a href="{{ route('landing') }}" class="flex items-center gap-3 group">
+                <div class="w-12 h-12 rounded-full bg-[#AC342C] flex items-center justify-center text-white font-bold text-xl">
+                    <i class="fa-solid fa-book"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-semibold text-[#AC342C] tracking-widest">LIBRARY</p>
+                    <p class="text-sm font-bold bg-gradient-to-r from-[#AC342C] to-[#7C5F45] bg-clip-text text-transparent">
+                        {{ config('app.name') }}
+                    </p>
+                </div>
+            </a>
+            <button data-sidebar-toggle class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/90 border border-[--gold]/60 text-[--leaf] shadow" aria-label="Close navigation">
+                <span class="material-symbols-rounded text-2xl">close</span>
+            </button>
+        </div>
 
         <!-- Menu -->
         <nav class="space-y-2 mb-8">
@@ -92,7 +104,7 @@
     </div>
 </aside>
 
-<main class="ml-72">
+<main class="transition-[margin] duration-300 lg:ml-72">
   <section id="hero" class=" relative overflow-hidden bg-gradient-to-br from-[--dominant] via-white to-[--gold]/10 pt-[11rem] pb-[7rem]">
     <div class="fixed top-7 right-6 flex items-center gap-4 z-30">
       @auth
@@ -102,9 +114,6 @@
         </div>
         <span class="text-sm font-semibold text-[--text-dark]">{{ auth()->user()->name }}</span>
       </div>
-      <button class="w-10 h-10 rounded-full bg-white shadow-md border border-[--gold]/40 flex items-center justify-center hover:bg-[--gold]/10 transition">
-        <i class="fa-solid fa-bell text-[--text-dark]"></i>
-      </button>
       @endauth
     </div>
 
@@ -287,7 +296,7 @@
                 {{ $books->links() }}
             </div>
         </div>
-    </section>
+</section>
     
        <footer class=" bg-gradient-to-br from-[--dominant] via-white to-[--gold]/10 py-6">
             <div class="mx-auto flex max-w-7xl flex-col gap-3 px-6 text-xs text-dusk/60 md:flex-row md:items-center md:justify-between">
@@ -296,6 +305,59 @@
             </div>
         </footer>
 </main>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    const toggleButtons = document.querySelectorAll('[data-sidebar-toggle]');
+
+    if (!sidebar || toggleButtons.length === 0) {
+      return;
+    }
+
+    const body = document.body;
+
+    const openSidebar = () => {
+      sidebar.classList.remove('-translate-x-full');
+      overlay?.classList.remove('hidden');
+      toggleButtons.forEach((btn) => btn.setAttribute('aria-expanded', 'true'));
+      body.classList.add('overflow-hidden');
+    };
+
+    const closeSidebar = () => {
+      sidebar.classList.add('-translate-x-full');
+      overlay?.classList.add('hidden');
+      toggleButtons.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+      body.classList.remove('overflow-hidden');
+    };
+
+    toggleButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isClosed = sidebar.classList.contains('-translate-x-full');
+        if (isClosed) {
+          openSidebar();
+        } else {
+          closeSidebar();
+        }
+      });
+    });
+
+    overlay?.addEventListener('click', closeSidebar);
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeSidebar();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1024) {
+        closeSidebar();
+      }
+    });
+  });
+</script>
 
 </body>
 </html>
