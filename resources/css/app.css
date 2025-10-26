@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --dominant: #DFCAB5;
+        --brand-red: #AC342C;
+        --brand-gold: #C6A676;
+        --brand-leaf: #7C5F45;
+        --text-dark: #3E2F2E;
+    }
+
+    body {
+        @apply bg-eggshell text-dusk font-sans;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply font-display text-dusk;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .form-shell {
+        @apply rounded-3xl border border-sand/80 bg-white/95 px-6 py-6 shadow-panel backdrop-blur;
+    }
+
+    .form-control {
+        @apply mt-2 w-full rounded-2xl border border-sand bg-white px-4 py-3 text-sm text-dusk transition focus:border-mint-500 focus:outline-none focus:ring-2 focus:ring-mint-100;
+    }
+
+    .muted {
+        @apply text-sm text-dusk/70;
+    }
+}
